@@ -1,0 +1,60 @@
+CC=g++
+
+# Root folders
+LIBS_DIR = lib
+BIN_DIR = bin
+SRC_DIR = src
+EXAMPLES_DIR   = $(SRC_DIR)/examples
+SERVER_DIR = $(SRC_DIR)/server
+
+# Linda Server
+SERVER = ${SERVER_DIR}/lindaServer
+SERVER_BIN= ${BIN_DIR}/lindaServer
+
+# Libs
+DRIVER_DIR	= $(LIBS_DIR)/LindaDriver
+MONITOR_DIR	= $(LIBS_DIR)/MonitorLinda
+SOCKET_DIR	= $(LIBS_DIR)/Socket
+TUPLE_DIR	= $(LIBS_DIR)/Tuple
+
+DRIVER  = ${DRIVER_DIR}/LindaDriver
+MONITOR	= ${MONITOR_DIR}/monitorLinda
+SOCKET	= ${SOCKET_DIR}/Socket
+TUPLE	= ${TUPLE_DIR}/Tuple
+
+
+# Build Flags
+CPPFLAGS=-I. -I${SOCKET_DIR} -O2 -std=c++11 -lsockets -Wall
+# Linking threads Flags
+LDFLAGS=-pthread
+
+# ACÁ DEBEN PONER EL NOMBRE DE SU ARCHIVO FUENTE A COMPILAR
+NOMBRE_PROGRAMA ?= mi_ejemplo
+
+MI_EJEMPLO  = ${EXAMPLES_DIR}/${NOMBRE_PROGRAMA}
+
+# 2. EL NOMBRE DEL EJECUTABLE QUE RESULTARÁ
+MI_EJEMPLO_BIN= ${BIN_DIR}/${NOMBRE_PROGRAMA}
+
+
+all: ${MI_EJEMPLO_BIN}
+
+#-----------------------------------------------------------
+# EJEMPLO DE SISTEMAS DISTRIBUIDOS
+# Build
+${MI_EJEMPLO}.o: ${MI_EJEMPLO}.cpp
+	${CC} -c ${CPPFLAGS} ${MI_EJEMPLO}.cpp -o ${MI_EJEMPLO}.o
+
+# Linking
+${MI_EJEMPLO_BIN}: ${MI_EJEMPLO}.o  | bin
+	${CC} ${LDFLAGS} ${DRIVER}.o ${TUPLE}.o ${SOCKET}.o ${MI_EJEMPLO}.o -o ${MI_EJEMPLO_BIN} ${SOCKETSFLAGS}
+
+
+# CLEAN BUILD FILES
+clean:
+
+	$(RM) ${MI_EJEMPLO_BIN} ${MI_EJEMPLO}.o
+
+
+bin:
+	mkdir -p ${BIN_DIR}
